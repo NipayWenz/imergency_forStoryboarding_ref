@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iMERGEncy — Interactive Wireframe</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #f7f8fa;
+    --surface3: #eef0f3;
+    --border: #e2e5ea;
+    --border2: #d0d4db;
+    --text: #1a1d23;
+    --text2: #4a5060;
+    --text3: #8a90a0;
+    --blue: #1a73e8;
+    --blue-light: #e8f0fd;
+    --blue-mid: #93c5fd;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --red: #e8534a;
+    --red-light: #fde8e8;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --radius-xs: 5px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    --transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  /* ── Phone Shell ── */
+  .phone-shell {
+    width: 375px;
+    height: 780px;
+    background: #1a1d23;
+    border-radius: 44px;
+    padding: 14px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--surface);
+    border-radius: 32px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Notch */
+  .phone-shell::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 6px;
+    background: #0a0c10;
+    border-radius: 3px;
+    z-index: 100;
+  }
+
+  /* ── Screen System ── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(30px);
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+
+  .screen.slide-back {
+    transform: translateX(-30px);
+  }
+
+  /* ── Status Bar ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  /* ── Top Bar ── */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 10px;
+    gap: 10px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .top-bar-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .back-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--blue);
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+
+  .back-btn:hover { background: var(--blue-light); }
+  .back-btn-placeholder { width: 32px; height: 32px; flex-shrink: 0; }
+
+  /* ── Scroll Body ── */
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .screen-body::-webkit-scrollbar { width: 3px; }
+  .screen-body::-webkit-scrollbar-track { background: transparent; }
+  .screen-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── Bottom Nav ── */
+  .nav-bar {
+    display: flex;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    padding-bottom: 8px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px 4px;
+    cursor: pointer;
+    transition: var(--transition);
+    gap: 3px;
+    border: none;
+    background: none;
+    position: relative;
+  }
+
+  .nav-item:hover .nav-label { color: var(--blue); }
+  .nav-item:hover .nav-icon { transform: translateY(-1px); }
+
+  .nav-icon { font-size: 20px; transition: var(--transition); }
+  .nav-label { font-size: 9.5px; font-weight: 500; color: var(--text3); transition: var(--transition); }
+  .nav-item.active .nav-label { color: var(--blue); }
+  .nav-item.active .nav-icon { transform: translateY(-1px); }
+
+  .nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 18px;
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  /* ── Form Elements ── */
+  .form-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: -4px;
+  }
+
+  .form-field {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    cursor: text;
+    transition: var(--transition);
+  }
+
+  .form-field:focus-within { border-color: var(--blue); background: var(--blue-light); }
+  .form-field input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+
+  .form-field input::placeholder { color: var(--text3); }
+
+  .field-ai { background: var(--blue-light); border-color: var(--blue-mid); color: #1e40af; }
+  .field-auto { background: var(--green-light); border-color: #86efac; color: #166534; }
+  .field-warn { background: var(--amber-light); border-color: #fdba74; color: #9a3412; }
+  .field-locked { background: var(--surface3); border-color: var(--border); color: var(--text3); }
+  .field-hint { font-size: 10px; color: var(--text3); margin-top: -4px; }
+
+  /* ── Buttons ── */
+  .btn {
+    border: none;
+    border-radius: var(--radius-xs);
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: 'DM Sans', sans-serif;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1557c0; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border2); color: var(--text); }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--text3); }
+  .btn-danger { background: transparent; border: 1.5px solid var(--red); color: var(--red); }
+  .btn-danger:hover { background: var(--red-light); }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text3); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { flex: 1; }
+  .btn-link {
+    background: none; border: none; color: var(--blue);
+    font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; padding: 4px 0; text-align: center;
+    transition: var(--transition);
+  }
+  .btn-link:hover { opacity: 0.7; }
+
+  .divider { height: 1px; background: var(--border); margin: 4px 0; flex-shrink: 0; }
+  .section-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+
+  /* ── Splash ── */
+  #splash .screen-body {
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .splash-logo { font-size: 32px; font-weight: 600; color: var(--blue); letter-spacing: -1px; }
+  .splash-sub { font-size: 12px; color: var(--text3); text-align: center; line-height: 1.5; margin-top: 6px; margin-bottom: 48px; }
+  .splash-icon { font-size: 64px; margin-bottom: 16px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .card:hover { border-color: var(--blue-mid); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .card-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-yellow { background: var(--amber-light); color: #92400e; }
+  .badge-green { background: var(--green-light); color: #065f46; }
+  .badge-purple { background: var(--purple-light); color: #5b21b6; }
+  .badge-blue { background: var(--blue-light); color: #1e40af; }
+
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-y { background: var(--amber); }
+  .dot-g { background: var(--green); }
+  .dot-p { background: var(--purple); }
+
+  /* ── Banner ── */
+  .camera-banner {
+    background: linear-gradient(135deg, var(--blue-light) 0%, #dbeafe 100%);
+    border: 1.5px solid var(--blue-mid);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .camera-banner:hover { border-color: var(--blue); box-shadow: 0 2px 8px rgba(26,115,232,0.15); }
+  .banner-icon { font-size: 28px; }
+  .banner-text strong { font-size: 13px; font-weight: 600; color: var(--blue); display: block; }
+  .banner-text span { font-size: 11px; color: var(--text3); }
+
+  /* ── Pills Filter ── */
+  .pills-row { display: flex; gap: 6px; flex-shrink: 0; }
+  .pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text3);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .pill:hover:not(.active) { background: var(--surface3); }
+
+  /* ── Camera Screen ── */
+  .cam-preview {
+    background: #0f1117;
+    border-radius: var(--radius-sm);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: #555;
+    font-size: 13px;
+    min-height: 200px;
+  }
+
+  .cam-preview .cam-icon { font-size: 40px; opacity: 0.4; }
+  .capture-row { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
+  .capture-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 4px solid var(--border2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    position: relative;
+  }
+  .capture-btn::after { content: ''; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); border: 3px solid var(--border2); }
+  .capture-btn:hover { border-color: var(--blue); }
+  .capture-btn:hover::after { background: var(--blue-light); border-color: var(--blue); }
+  .cam-side-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: var(--transition); }
+  .cam-side-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── Photo box ── */
+  .photo-box {
+    background: var(--surface3);
+    border-radius: var(--radius-sm);
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text3);
+    font-size: 12px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .photo-box .photo-icon { font-size: 32px; opacity: 0.5; }
+
+  /* ── Status Tracker ── */
+  .status-tracker { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+  .status-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .status-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #fff;
+    font-weight: 600;
+  }
+  .status-circle.done { background: var(--green); }
+  .status-circle.active { background: var(--blue); }
+  .status-line { height: 2px; flex: 1; background: var(--border); margin-top: 12px; }
+  .status-line.done { background: var(--green); }
+  .status-text { font-size: 9px; color: var(--text3); font-weight: 500; }
+  .status-text.active { color: var(--blue); font-weight: 600; }
+  .status-text.done { color: var(--green); }
+  .status-row { display: flex; align-items: flex-start; }
+
+  /* ── Chat ── */
+  .chat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .chat-item:hover { background: var(--surface2); }
+  .chat-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .chat-info { flex: 1; }
+  .chat-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .chat-preview { font-size: 11px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+  .chat-time { font-size: 10px; color: var(--text3); }
+
+  .messages-wrap { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { font-size: 12.5px; padding: 9px 12px; border-radius: 14px; max-width: 78%; line-height: 1.45; }
+  .msg-in { background: var(--surface2); color: var(--text); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .msg-out { background: var(--blue); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .msg-time { font-size: 9.5px; color: var(--text3); padding: 0 4px; }
+  .msg-time.right { text-align: right; }
+  .msg-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .msg-input {
+    flex: 1;
+    height: 36px;
+    border-radius: 18px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    font-size: 12.5px;
+    padding: 0 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: var(--transition);
+  }
+  .msg-input:focus { border-color: var(--blue); background: var(--blue-light); }
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    transition: var(--transition);
+  }
+  .send-btn:hover { background: #1557c0; }
+
+  /* ── Announcements ── */
+  .ann-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .ann-item:hover { border-color: var(--blue-mid); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .ann-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .ann-date { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .ann-preview { font-size: 11.5px; color: var(--text2); margin-top: 5px; line-height: 1.45; }
+
+  /* ── Profile ── */
+  .profile-header { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 6px; flex-shrink: 0; }
+  .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 600; }
+  .profile-name { font-size: 17px; font-weight: 600; color: var(--text); }
+  .profile-sub { font-size: 11px; color: var(--text3); }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 12px; color: var(--text3); }
+  .info-value { font-size: 12px; color: var(--text); font-weight: 500; }
+
+  /* ── Permission Modal ── */
+  .modal-overlay {
+    background: rgba(0,0,0,0.5);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px 20px 20px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-icon { font-size: 40px; text-align: center; margin-bottom: 10px; }
+  .modal-title { font-size: 15px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 6px; }
+  .modal-text { font-size: 12px; color: var(--text2); text-align: center; line-height: 1.5; margin-bottom: 16px; }
+
+  /* ── Success ── */
+  .success-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; gap: 10px; text-align: center; }
+  .success-icon { font-size: 72px; }
+  .success-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  .success-sub { font-size: 12px; color: var(--text3); }
+  .tracking { font-size: 22px; font-weight: 700; color: var(--blue); font-family: 'DM Mono', monospace; letter-spacing: 2px; }
+
+  /* ── Comment ── */
+  .comment {
+    background: var(--surface2);
+    border-radius: var(--radius-xs);
+    padding: 9px 12px;
+    flex-shrink: 0;
+  }
+  .comment-author { font-size: 10px; color: var(--text3); font-weight: 600; }
+  .comment-body { font-size: 12px; color: var(--text); margin-top: 2px; }
+  .comment-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .comment-input {
+    flex: 1;
+    height: 34px;
+    border-radius: 17px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    font-size: 12px;
+    padding: 0 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .comment-input:focus { border-color: var(--blue); }
+
+  /* ── Logout Confirm overlay ── */
+  .logout-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 0 20px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .logout-overlay.visible { opacity: 1; pointer-events: all; }
+  .logout-sheet {
+    background: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px;
+    width: 100%;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .logout-overlay.visible .logout-sheet { transform: translateY(0); }
+
+  /* ── Forgot password overlay ── */
+  .forgot-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .forgot-overlay.visible { opacity: 1; pointer-events: all; }
+
+  /* ── Selector label ── */
+  .page-label {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(26,29,35,0.9);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .page-label.show { opacity: 1; }
+
+  .tag { font-size: 9px; font-weight: 500; background: var(--blue-light); color: var(--blue); padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+  .tag-green { background: var(--green-light); color: #166534; }
+
+  /* ── Barangay select ── */
+  .form-select {
+    background: var(--green-light);
+    border: 1px solid #86efac;
+    border-radius: var(--radius-xs);
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #166534;
+    cursor: pointer;
+    justify-content: space-between;
+    transition: var(--transition);
+  }
+  .form-select:hover { border-color: #4ade80; }
+
+  /* ── Dropdown overlay ── */
+  .dropdown-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 40;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .dropdown-overlay.visible { opacity: 1; pointer-events: all; }
+  .dropdown-sheet {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    padding: 12px 0 20px;
+    max-height: 60%;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .dropdown-overlay.visible .dropdown-sheet { transform: translateY(0); }
+  .dropdown-title { font-size: 13px; font-weight: 600; color: var(--text2); padding: 8px 16px 12px; }
+  .dropdown-item { padding: 12px 16px; font-size: 13px; color: var(--text); cursor: pointer; transition: var(--transition); }
+  .dropdown-item:hover { background: var(--blue-light); color: var(--blue); }
+
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="phone-screen" id="app">
+
+    <!-- ══════════════════════════════════ SCREENS ══════════════════════════════════ -->
+
+    <!-- SPLASH -->
+    <div class="screen active" id="s-splash">
+      <div class="screen-body" style="align-items:center;justify-content:center;gap:0;padding:40px 24px;">
+        <div class="splash-icon">🚨</div>
+        <div class="splash-logo">iMERGEncy</div>
+        <div class="splash-sub">Balete Public Safety Monitor<br>Keeping the community safe</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:32px;" onclick="go('s-login')">Get Started</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen" id="s-login">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div style="padding:24px 24px 0;flex-shrink:0;">
+        <div style="font-size:22px;font-weight:700;color:var(--text);">Welcome back 👋</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px;">Sign in to your account</div>
+      </div>
+      <div class="screen-body" style="padding-top:20px;">
+        <div class="form-label">Username</div>
+        <div class="form-field"><input type="text" placeholder="Enter your username"></div>
+        <div class="form-label">Password</div>
+        <div class="form-field"><input type="password" placeholder="••••••••"></div>
+        <button class="btn btn-ghost" style="align-self:flex-end;height:28px;font-size:11px;padding:0 8px;" onclick="showForgot()">Forgot password?</button>
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="go('s-cam-perm')">Login</button>
+        <div class="divider" style="margin:8px 0;"></div>
+        <div style="text-align:center;font-size:12px;color:var(--text3);">Don't have an account?</div>
+        <button class="btn btn-outline" onclick="go('s-register')">Create Account</button>
+      </div>
+      <!-- Forgot password overlay -->
+      <div class="forgot-overlay" id="forgot-overlay">
+        <div class="modal-card" style="max-width:320px;">
+          <div class="modal-icon">🔑</div>
+          <div class="modal-title">Reset Password</div>
+          <div class="modal-text">Enter your registered email address and we'll send you a reset link.</div>
+          <div class="form-label">Email</div>
+          <div class="form-field" style="margin-bottom:12px;"><input type="email" placeholder="your@email.com"></div>
+          <button class="btn btn-primary" onclick="hideForgot()">Send Reset Link</button>
+          <button class="btn btn-ghost" style="margin-top:8px;" onclick="hideForgot()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="screen" id="s-register">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-login')">‹</button>
+        <div class="top-bar-title">Create Account</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="form-label">First Name</div>
+        <div class="form-field"><input type="text" placeholder="Juan"></div>
+        <div class="form-label">Last Name</div>
+        <div class="form-field"><input type="text" placeholder="Dela Cruz"></div>
+        <div class="form-label">Nickname</div>
+        <div class="form-field"><input type="text" placeholder="JuanDC"></div>
+        <div class="form-label">Birthdate</div>
+        <div class="form-field"><input type="date"></div>
+        <div class="form-label">Phone Number</div>
+        <div class="form-field"><input type="tel" placeholder="+63 9XX XXX XXXX"></div>
+        <div class="form-label">Email</div>
+        <div class="form-field"><input type="email" placeholder="juan@email.com"></div>
+        <div class="form-label">Barangay</div>
+        <div class="form-select" onclick="showBarangay()">
+          <span id="selected-barangay">Select Barangay</span>
+          <span>▾</span>
+        </div>
+        <div class="form-label">Access Token</div>
+        <div class="form-field"><input type="text" placeholder="Enter access token"></div>
+        <div class="form-label">Password</div>
+        <div class="form-field"><input type="password" placeholder="••••••••"></div>
+        <div class="form-label">Confirm Password</div>
+        <div class="form-field"><input type="password" placeholder="••••••••"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input type="checkbox" id="terms" style="width:16px;height:16px;cursor:pointer;">
+          <label for="terms" style="font-size:12px;color:var(--text2);cursor:pointer;">I accept the <span style="color:var(--blue);">terms and policy</span></label>
+        </div>
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="go('s-cam-perm')">Create Account</button>
+        <div class="divider" style="margin:8px 0;"></div>
+        <div style="text-align:center;font-size:12px;color:var(--text3);">Already have an account?</div>
+        <button class="btn btn-outline" onclick="go('s-login')">Login</button>
+      </div>
+      <!-- Barangay dropdown -->
+      <div class="dropdown-overlay" id="barangay-dropdown">
+        <div class="dropdown-sheet">
+          <div class="dropdown-title">Select Barangay</div>
+          <div class="dropdown-item" onclick="selectBarangay('Balete')">Balete</div>
+          <div class="dropdown-item" onclick="selectBarangay('Ambulong')">Ambulong</div>
+          <div class="dropdown-item" onclick="selectBarangay('Bagong Tubig')">Bagong Tubig</div>
+          <div class="dropdown-item" onclick="selectBarangay('Balele')">Balele</div>
+          <div class="dropdown-item" onclick="selectBarangay('Bañadero')">Bañadero</div>
+          <div class="dropdown-item" onclick="selectBarangay('Bungoy')">Bungoy</div>
+          <div class="dropdown-item" onclick="selectBarangay('Cale')">Cale</div>
+          <div class="dropdown-item" onclick="selectBarangay('Dao')">Dao</div>
+          <div class="dropdown-item" onclick="selectBarangay('Lagnas')">Lagnas</div>
+          <div class="dropdown-item" onclick="selectBarangay('Lumbang Calzada')">Lumbang Calzada</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMERA PERMISSION -->
+    <div class="screen" id="s-cam-perm">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="modal-overlay" style="background:transparent;">
+        <div class="modal-card" style="border:1px solid var(--border);">
+          <div class="modal-icon">📷</div>
+          <div class="modal-title">Allow Camera Access</div>
+          <div class="modal-text">iMERGEncy needs camera access to automatically detect and report hazards in your area.</div>
+          <button class="btn btn-primary" onclick="go('s-home')">Allow Access</button>
+          <button class="btn btn-ghost" style="margin-top:8px;" onclick="go('s-home')">Decline — Go to Home</button>
+          <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">If declined, you can grant access later from<br>your device settings or when using the camera</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="screen" id="s-home">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div style="padding:10px 16px 4px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:17px;font-weight:700;color:var(--text);">iMERGEncy</div>
+          <div style="font-size:11px;color:var(--text3);">Balete Safety Monitor</div>
+        </div>
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px;">JD</div>
+      </div>
+      <div class="screen-body">
+        <div class="camera-banner" onclick="go('s-camera')">
+          <div class="banner-icon">📷</div>
+          <div class="banner-text">
+            <strong>Click here for automatic reporting</strong>
+            <span>AI-powered hazard detection</span>
+          </div>
+        </div>
+        <div class="pills-row">
+          <div class="pill active">Pending</div>
+          <div class="pill">Accepted</div>
+          <div class="pill">Resolved</div>
+        </div>
+        <div class="section-label">Recent Reports</div>
+        <div class="card" onclick="go('s-case-detail')">
+          <div class="card-title"><div class="status-dot dot-y"></div>Fire at Sitio 3</div>
+          <div class="card-meta">📍 Barangay Balete &nbsp;·&nbsp; Mar 16, 2026 · 09:12 AM</div>
+          <div class="card-footer">
+            <div class="badge badge-yellow">🔴 Pending</div>
+            <div style="font-size:10px;color:var(--text3);">Tap to view →</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="status-dot dot-g"></div>Flood — Main Road</div>
+          <div class="card-meta">📍 Near Balete Hall &nbsp;·&nbsp; Mar 16, 2026 · 08:45 AM</div>
+          <div class="card-footer">
+            <div class="badge badge-green">✅ Accepted</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="status-dot dot-p"></div>Fallen tree — Sitio 1</div>
+          <div class="card-meta">📍 Sitio 1, Balete &nbsp;·&nbsp; Mar 15, 2026 · 03:20 PM</div>
+          <div class="card-footer">
+            <div class="badge" style="background:var(--purple-light);color:#5b21b6;">✔️ Resolved</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-item active" onclick="go('s-home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item" onclick="go('s-chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div><div class="nav-badge"></div></button>
+        <button class="nav-item" onclick="go('s-announcements')"><div class="nav-icon">📢</div><div class="nav-label">Announce</div></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="screen" id="s-camera">
+      <div class="status-bar" style="background:#0f1117;color:#aaa;"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar" style="background:#0f1117;border-color:#2a2d35;">
+        <button class="back-btn" style="background:rgba(255,255,255,0.1);color:#fff;" onclick="go('s-home')">‹</button>
+        <div class="top-bar-title" style="color:#fff;">Camera</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="cam-preview">
+        <div class="cam-icon">📷</div>
+        <div>Live Camera Preview</div>
+        <div style="font-size:11px;opacity:0.5;">Location will be auto-pinned</div>
+      </div>
+      <div style="background:#0f1117;padding:16px;flex-shrink:0;">
+        <div class="capture-row">
+          <button class="cam-side-btn">⚡</button>
+          <button class="capture-btn" onclick="go('s-report-form')"></button>
+          <button class="cam-side-btn">🔄</button>
+        </div>
+        <div style="font-size:10px;color:#555;text-align:center;margin-top:10px;">Tap the shutter to capture & auto-detect hazard</div>
+      </div>
+    </div>
+
+    <!-- REPORT FORM -->
+    <div class="screen" id="s-report-form">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-camera')">‹</button>
+        <div class="top-bar-title">New Report</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="photo-box">
+          <div class="photo-icon">🖼️</div>
+          <div>Captured Photo</div>
+        </div>
+        <div class="section-label">AI Detection Results <span class="tag">Auto-filled</span></div>
+        <div class="form-label">Type of Hazard</div>
+        <div class="form-field field-ai">🔥 Fire <span class="tag">AI detected</span></div>
+        <div class="form-label">Location</div>
+        <div class="form-field field-auto">📍 Sitio 3, Balete <span class="tag tag-green">Auto-pinned</span></div>
+        <div class="form-label">Department to Respond</div>
+        <div class="form-field field-ai">🚒 BFP — Bureau of Fire Protection <span class="tag">Auto-assigned</span></div>
+        <div class="form-label">Level of Hazard</div>
+        <div class="form-field field-warn">⚠️ 10 / 10 — High</div>
+        <div class="form-label">Date &amp; Time of Report</div>
+        <div class="form-field field-auto">📅 Mar 16, 2026 · 09:12 AM <span class="tag tag-green">Auto</span></div>
+        <div class="form-label">Short Description</div>
+        <div class="form-field" style="height:64px;align-items:flex-start;padding-top:10px;"><input type="text" placeholder="Describe what you see…" style="align-self:flex-start;width:100%;"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-primary" style="flex:2;" onclick="go('s-success')">Submit Report</button>
+          <button class="btn btn-outline" onclick="go('s-camera')">Retake</button>
+          <button class="btn btn-danger" onclick="go('s-home')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="screen" id="s-success">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="success-wrap">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Report Sent!</div>
+        <div class="success-sub">Your hazard report has been submitted successfully.</div>
+        <div style="margin-top:12px;">
+          <div style="font-size:11px;color:var(--text3);">Tracking Number</div>
+          <div class="tracking">MRG-2026-0042</div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5;">Responders have been notified.<br>You'll receive updates via Alerts.</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:24px;" onclick="go('s-home')">← Back to Home</button>
+      </div>
+    </div>
+
+    <!-- CASE DETAIL -->
+    <div class="screen" id="s-case-detail">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-home')">‹</button>
+        <div class="top-bar-title">Case Report</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="photo-box">
+          <div class="photo-icon">🖼️</div>
+          <div>Captured Photo</div>
+        </div>
+        <!-- Status tracker -->
+        <div class="section-label">Status</div>
+        <div style="display:flex;align-items:center;margin:4px 0 8px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <div class="status-circle done">✓</div>
+            <div class="status-text done">Pending</div>
+          </div>
+          <div style="flex:1;height:2px;background:var(--green);margin-bottom:14px;"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <div class="status-circle active">●</div>
+            <div class="status-text active">Accepted</div>
+          </div>
+          <div style="flex:1;height:2px;background:var(--border);margin-bottom:14px;"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <div class="status-circle">3</div>
+            <div class="status-text">Resolved</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="form-label">Type of Hazard</div>
+        <div class="form-field field-ai">🔥 Fire <span class="tag">AI detected</span></div>
+        <div class="form-label">Location</div>
+        <div class="form-field field-auto">📍 Sitio 3, Balete <span class="tag tag-green">Auto-pinned</span></div>
+        <div class="form-label">Dept. to Respond</div>
+        <div class="form-field field-ai">🚒 BFP — Bureau of Fire Protection</div>
+        <div class="form-label">Level of Hazard</div>
+        <div class="form-field field-warn">⚠️ 10 / 10 — High</div>
+        <div class="form-label">Date &amp; Time of Report</div>
+        <div class="form-field">📅 Mar 16, 2026 · 09:12 AM</div>
+        <div class="form-label">Short Description</div>
+        <div class="form-field">House on fire, spreading fast toward neighbors</div>
+        <div class="divider"></div>
+        <div class="section-label">Comments</div>
+        <div class="comment">
+          <div class="comment-author">BFP Dispatcher · 09:18 AM</div>
+          <div class="comment-body">Unit 3 is en route. ETA 5 minutes. Please stay clear of the area.</div>
+        </div>
+        <div class="comment" style="margin-top:4px;">
+          <div class="comment-author">Barangay Captain · 09:22 AM</div>
+          <div class="comment-body">Evacuation of nearby houses has begun. Stay safe.</div>
+        </div>
+        <div class="comment-input-row">
+          <input class="comment-input" type="text" placeholder="Write a comment…">
+          <button class="send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT LIST -->
+    <div class="screen" id="s-chat">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div style="padding:10px 16px 8px;flex-shrink:0;">
+        <div style="font-size:17px;font-weight:700;color:var(--text);">Messages</div>
+        <div style="font-size:11px;color:var(--text3);">Contact emergency departments</div>
+      </div>
+      <div class="screen-body" style="padding:0;">
+        <div class="chat-item" onclick="go('s-chat-bfp')">
+          <div class="chat-avatar" style="background:#e8534a;">BFP</div>
+          <div class="chat-info">
+            <div class="chat-name">Bureau of Fire Protection</div>
+            <div class="chat-preview">Responder Unit 3 is on the way…</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="chat-time">09:18</div>
+            <div style="width:18px;height:18px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600;">2</div>
+          </div>
+        </div>
+        <div class="chat-item" onclick="go('s-chat-pnp')">
+          <div class="chat-avatar" style="background:#1a73e8;">PNP</div>
+          <div class="chat-info">
+            <div class="chat-name">Philippine National Police</div>
+            <div class="chat-preview">Your report has been received</div>
+          </div>
+          <div class="chat-time">08:55</div>
+        </div>
+        <div class="chat-item" onclick="go('s-chat-mdrrmo')">
+          <div class="chat-avatar" style="background:#10b981;">MDP</div>
+          <div class="chat-info">
+            <div class="chat-name">MDRRMO</div>
+            <div class="chat-preview">Area monitoring underway</div>
+          </div>
+          <div class="chat-time">Mar 15</div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-item" onclick="go('s-home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item active" onclick="go('s-chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+        <button class="nav-item" onclick="go('s-announcements')"><div class="nav-icon">📢</div><div class="nav-label">Announce</div></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+
+    <!-- CHAT BFP -->
+    <div class="screen" id="s-chat-bfp">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-chat')">‹</button>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
+          <div style="width:28px;height:28px;border-radius:50%;background:#e8534a;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;">BFP</div>
+          <div class="top-bar-title" style="flex:unset;">Bureau of Fire Protection</div>
+        </div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="messages-wrap">
+        <div class="msg msg-in">Hello! How can BFP assist you today?</div>
+        <div class="msg-time">09:10 AM</div>
+        <div class="msg msg-out">There's a fire at Sitio 3, Barangay Balete. A house is burning!</div>
+        <div class="msg msg-in">We've received your report. Unit 3 is being dispatched immediately.</div>
+        <div class="msg msg-out">Thank you! People are nearby, please hurry.</div>
+        <div class="msg msg-in">Responder Unit 3 is on the way. ETA 5 minutes. Please keep a safe distance from the fire.</div>
+        <div class="msg-time right">09:18 AM</div>
+      </div>
+      <div class="msg-input-bar">
+        <input class="msg-input" type="text" placeholder="Type a message…">
+        <button class="send-btn">➤</button>
+      </div>
+    </div>
+
+    <!-- CHAT PNP -->
+    <div class="screen" id="s-chat-pnp">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-chat')">‹</button>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
+          <div style="width:28px;height:28px;border-radius:50%;background:#1a73e8;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;">PNP</div>
+          <div class="top-bar-title" style="flex:unset;">Philippine National Police</div>
+        </div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="messages-wrap">
+        <div class="msg msg-in">PNP Balete Station. How can we help?</div>
+        <div class="msg msg-out">I'd like to report an incident in our area.</div>
+        <div class="msg msg-in">Your report has been received and logged. An officer will respond shortly.</div>
+        <div class="msg-time right">08:55 AM</div>
+      </div>
+      <div class="msg-input-bar">
+        <input class="msg-input" type="text" placeholder="Type a message…">
+        <button class="send-btn">➤</button>
+      </div>
+    </div>
+
+    <!-- CHAT MDRRMO -->
+    <div class="screen" id="s-chat-mdrrmo">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-chat')">‹</button>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
+          <div style="width:28px;height:28px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;">MDP</div>
+          <div class="top-bar-title" style="flex:unset;">MDRRMO</div>
+        </div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="messages-wrap">
+        <div class="msg msg-in">MDRRMO Balete here. How can we assist?</div>
+        <div class="msg msg-out">Good morning! Just checking if the flood advisory near Sitio 2 has been lifted.</div>
+        <div class="msg msg-in">Yes, the flood advisory for Sitio 2 has been lifted as of this morning. Area monitoring is underway.</div>
+        <div class="msg msg-out">Thank you for the update!</div>
+        <div class="msg msg-in">You're welcome! Stay safe. 🙏</div>
+        <div class="msg-time right">Mar 15</div>
+      </div>
+      <div class="msg-input-bar">
+        <input class="msg-input" type="text" placeholder="Type a message…">
+        <button class="send-btn">➤</button>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="screen" id="s-announcements">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div style="padding:10px 16px 8px;flex-shrink:0;">
+        <div style="font-size:17px;font-weight:700;color:var(--text);">Announcements</div>
+        <div style="font-size:11px;color:var(--text3);">Official updates from Barangay Balete</div>
+      </div>
+      <div class="screen-body">
+        <div class="ann-item" onclick="go('s-ann-detail-1')">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="badge badge-yellow" style="flex-shrink:0;">🔴 Alert</div>
+          </div>
+          <div class="ann-title" style="margin-top:5px;">Road closure — Balete Avenue</div>
+          <div class="ann-date">Mar 16, 2026 · DPWH</div>
+          <div class="ann-preview">Due to ongoing repair works, Balete Avenue will be temporarily closed to all vehicles…</div>
+        </div>
+        <div class="ann-item" onclick="go('s-ann-detail-2')">
+          <div class="badge badge-blue" style="flex-shrink:0;display:inline-flex;">📣 Activity</div>
+          <div class="ann-title" style="margin-top:5px;">Community Drill — March 20</div>
+          <div class="ann-date">Mar 14, 2026 · MDRRMO</div>
+          <div class="ann-preview">All residents are encouraged to participate in the earthquake drill on March 20…</div>
+        </div>
+        <div class="ann-item" onclick="go('s-ann-detail-3')">
+          <div class="badge badge-green" style="flex-shrink:0;display:inline-flex;">✅ Cleared</div>
+          <div class="ann-title" style="margin-top:5px;">Flood advisory lifted — Sitio 2</div>
+          <div class="ann-date">Mar 13, 2026 · MDRRMO</div>
+          <div class="ann-preview">MDRRMO confirms all flood warnings for Sitio 2 have been lifted effective immediately…</div>
+        </div>
+        <div class="ann-item">
+          <div class="badge" style="background:var(--purple-light);color:#5b21b6;display:inline-flex;">📋 Notice</div>
+          <div class="ann-title" style="margin-top:5px;">Barangay ID renewal schedule</div>
+          <div class="ann-date">Mar 10, 2026 · Barangay Hall</div>
+          <div class="ann-preview">Residents born in Q1 may renew their Barangay IDs from March 18–22…</div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-item" onclick="go('s-home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item" onclick="go('s-chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+        <button class="nav-item active" onclick="go('s-announcements')"><div class="nav-icon">📢</div><div class="nav-label">Announce</div></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+
+    <!-- ANN DETAIL 1 -->
+    <div class="screen" id="s-ann-detail-1">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-announcements')">‹</button>
+        <div class="top-bar-title">Announcement</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="badge badge-yellow" style="align-self:flex-start;">🔴 Alert</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);line-height:1.35;">Road closure — Balete Avenue</div>
+        <div style="font-size:11px;color:var(--text3);">Posted: Mar 16, 2026 &nbsp;·&nbsp; Source: DPWH</div>
+        <div class="divider"></div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+          Due to ongoing repair works by the DPWH, <strong>Balete Avenue</strong> will be temporarily closed to all vehicles starting <strong>March 16, 2026</strong> until further notice.
+          <br><br>
+          Residents are advised to use the alternate routes via <strong>Sitio 4 Bypass Road</strong> or the road behind the Barangay Hall.
+          <br><br>
+          Public utility vehicles are requested to adjust their routes accordingly. Pedestrians may still pass through the designated walkway.
+          <br><br>
+          For inquiries, contact the Barangay Hall at <span style="color:var(--blue);">(043) XXX-XXXX</span> or message through the Chat section.
+        </div>
+      </div>
+    </div>
+
+    <!-- ANN DETAIL 2 -->
+    <div class="screen" id="s-ann-detail-2">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-announcements')">‹</button>
+        <div class="top-bar-title">Announcement</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="badge badge-blue" style="align-self:flex-start;">📣 Activity</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);line-height:1.35;">Community Drill — March 20</div>
+        <div style="font-size:11px;color:var(--text3);">Posted: Mar 14, 2026 &nbsp;·&nbsp; Source: MDRRMO</div>
+        <div class="divider"></div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+          All residents of Barangay Balete are encouraged to participate in the <strong>Earthquake and Fire Drill</strong> scheduled on <strong>March 20, 2026</strong> at 9:00 AM.
+          <br><br>
+          The drill will be held at the <strong>Barangay Covered Court</strong>. Attendance is voluntary but highly recommended for all households.
+          <br><br>
+          MDRRMO personnel will conduct a briefing on proper evacuation procedures, basic first aid, and use of fire extinguishers.
+          <br><br>
+          Bring your Barangay ID for registration. Free snacks will be provided.
+        </div>
+      </div>
+    </div>
+
+    <!-- ANN DETAIL 3 -->
+    <div class="screen" id="s-ann-detail-3">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-announcements')">‹</button>
+        <div class="top-bar-title">Announcement</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="badge badge-green" style="align-self:flex-start;">✅ Cleared</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);line-height:1.35;">Flood advisory lifted — Sitio 2</div>
+        <div style="font-size:11px;color:var(--text3);">Posted: Mar 13, 2026 &nbsp;·&nbsp; Source: MDRRMO</div>
+        <div class="divider"></div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+          MDRRMO Balete confirms that all <strong>flood warnings for Sitio 2</strong> have been officially lifted as of <strong>March 13, 2026 at 6:00 AM</strong>.
+          <br><br>
+          Residents who were temporarily evacuated may now safely return to their homes. MDRRMO teams have cleared the area and confirmed it is safe for reoccupation.
+          <br><br>
+          Continuous monitoring of water levels will be maintained. Residents are advised to stay vigilant and report any new flooding via the iMERGEncy app.
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="s-profile">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="screen-body" style="padding-top:20px;">
+        <div class="profile-header">
+          <div class="profile-avatar">JD</div>
+          <div class="profile-name">Juan Dela Cruz</div>
+          <div class="profile-sub">🔒 Full name cannot be changed</div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-row"><div class="info-label">Nickname</div><div class="info-value">JuanDC</div></div>
+        <div class="info-row"><div class="info-label">Phone</div><div class="info-value">+63 9XX XXX XXXX</div></div>
+        <div class="info-row"><div class="info-label">Email</div><div class="info-value">juan@email.com</div></div>
+        <div class="info-row"><div class="info-label">Birthdate</div><div class="info-value">Jan 1, 2000</div></div>
+        <div class="info-row"><div class="info-label">Barangay</div><div class="info-value">Balete</div></div>
+        <div class="divider" style="margin:12px 0;"></div>
+        <button class="btn btn-outline" onclick="go('s-edit-profile')">✏️ &nbsp;Edit Profile</button>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="go('s-security')">🔐 &nbsp;Security</button>
+        <button class="btn btn-danger" style="margin-top:8px;" onclick="showLogout()">↩️ &nbsp;Log Out</button>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-item" onclick="go('s-home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item" onclick="go('s-chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+        <button class="nav-item" onclick="go('s-announcements')"><div class="nav-icon">📢</div><div class="nav-label">Announce</div></button>
+        <button class="nav-item active" onclick="go('s-profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+      <!-- Logout sheet -->
+      <div class="logout-overlay" id="logout-overlay">
+        <div class="logout-sheet">
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;">Log out?</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:16px;">Are you sure you want to log out of iMERGEncy?</div>
+          <button class="btn btn-danger" onclick="go('s-splash')">Yes, Log Out</button>
+          <button class="btn btn-outline" style="margin-top:8px;" onclick="hideLogout()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div class="screen" id="s-edit-profile">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-profile')">‹</button>
+        <div class="top-bar-title">Edit Profile</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div class="form-label">Full Name</div>
+        <div class="form-field field-locked">Juan Dela Cruz &nbsp;🔒</div>
+        <div class="field-hint">Full name cannot be changed</div>
+        <div class="form-label">Nickname</div>
+        <div class="form-field"><input type="text" value="JuanDC"></div>
+        <div class="form-label">Phone Number</div>
+        <div class="form-field"><input type="tel" value="+63 9XX XXX XXXX"></div>
+        <div class="form-label">Email</div>
+        <div class="form-field"><input type="email" value="juan@email.com"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="go('s-profile')">Save Changes</button>
+          <button class="btn btn-outline" onclick="go('s-profile')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="screen" id="s-security">
+      <div class="status-bar"><span>9:41</span><span>🔋 100%</span></div>
+      <div class="top-bar">
+        <button class="back-btn" onclick="go('s-profile')">‹</button>
+        <div class="top-bar-title">Security</div>
+        <div class="back-btn-placeholder"></div>
+      </div>
+      <div class="screen-body">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Change your account password</div>
+        <div class="form-label">Old Password</div>
+        <div class="form-field"><input type="password" placeholder="Enter current password"></div>
+        <div class="form-label">New Password</div>
+        <div class="form-field"><input type="password" placeholder="Enter new password"></div>
+        <div class="form-label">Confirm New Password</div>
+        <div class="form-field"><input type="password" placeholder="Re-enter new password"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="go('s-profile')">Update Password</button>
+          <button class="btn btn-outline" onclick="go('s-profile')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end phone-screen -->
+</div><!-- end phone-shell -->
+
+<script>
+  let current = 's-splash';
+
+  function go(id) {
+    const prev = document.getElementById(current);
+    const next = document.getElementById(id);
+    if (!next || id === current) return;
+
+    // Hide all overlays
+    hideLogout();
+    hideForgot();
+    hideBarangay();
+
+    prev.classList.remove('active');
+    next.classList.add('active');
+    current = id;
+
+    // Scroll body of new screen to top
+    const body = next.querySelector('.screen-body, .messages-wrap');
+    if (body) body.scrollTop = 0;
+  }
+
+  function showLogout() {
+    document.getElementById('logout-overlay').classList.add('visible');
+  }
+  function hideLogout() {
+    const el = document.getElementById('logout-overlay');
+    if (el) el.classList.remove('visible');
+  }
+
+  function showForgot() {
+    document.getElementById('forgot-overlay').classList.add('visible');
+  }
+  function hideForgot() {
+    const el = document.getElementById('forgot-overlay');
+    if (el) el.classList.remove('visible');
+  }
+
+  function showBarangay() {
+    document.getElementById('barangay-dropdown').classList.add('visible');
+  }
+  function hideBarangay() {
+    const el = document.getElementById('barangay-dropdown');
+    if (el) el.classList.remove('visible');
+  }
+
+  function selectBarangay(name) {
+    document.getElementById('selected-barangay').textContent = name;
+    document.getElementById('selected-barangay').style.color = '#166534';
+    hideBarangay();
+  }
+
+  // Filter pills on home (visual only)
+  document.querySelectorAll('.pills-row .pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      pill.closest('.pills-row').querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
